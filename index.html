@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circlify - Universal Virtual Try-On</title>
+    <meta name="description" content="Try any outfit instantly. Circle any clothing from any app and see how it looks on you.">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.7;
+            color: #1a1a1a;
+            background: #fafafa;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        header {
+            padding: 32px 0;
+            background: #ffffff;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1a1a1a;
+            letter-spacing: -0.5px;
+        }
+
+        .hero {
+            padding: 120px 0 80px;
+            text-align: center;
+            background: linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
+        }
+
+        h1 {
+            font-size: 56px;
+            font-weight: 800;
+            color: #1a1a1a;
+            margin-bottom: 24px;
+            line-height: 1.1;
+            letter-spacing: -1.5px;
+        }
+
+        .subtitle {
+            font-size: 22px;
+            color: #525252;
+            margin-bottom: 48px;
+            line-height: 1.5;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .demo-placeholder {
+            max-width: 800px;
+            margin: 0 auto;
+            height: 400px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            font-weight: 500;
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .demo-placeholder::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.2; }
+        }
+
+        .demo-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        .problem {
+            background: #ffffff;
+            padding: 80px 0;
+        }
+
+        .section-title {
+            font-size: 38px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 24px;
+            letter-spacing: -0.5px;
+        }
+
+        .section-text {
+            font-size: 19px;
+            color: #525252;
+            line-height: 1.7;
+            margin-bottom: 18px;
+        }
+
+        .solution {
+            padding: 80px 0;
+            background: #fafafa;
+        }
+
+        .how-it-works {
+            background: #ffffff;
+            padding: 80px 0;
+        }
+
+        .steps {
+            margin-top: 48px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+        }
+
+        .step {
+            background: #fafafa;
+            padding: 32px;
+            border-radius: 12px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .step:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background: #1a1a1a;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            font-size: 18px;
+        }
+
+        .step h3 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 12px;
+        }
+
+        .step p {
+            color: #525252;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .vision {
+            padding: 80px 0;
+            background: #fafafa;
+        }
+
+        .stats-simple {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 40px;
+            margin-top: 48px;
+        }
+
+        .stat-simple {
+            text-align: center;
+            padding: 32px;
+            background: #ffffff;
+            border-radius: 12px;
+            transition: transform 0.2s;
+        }
+
+        .stat-simple:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-simple strong {
+            display: block;
+            font-size: 42px;
+            font-weight: 800;
+            color: #1a1a1a;
+            margin-bottom: 12px;
+            letter-spacing: -1px;
+        }
+
+        .stat-simple span {
+            color: #525252;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        .team {
+            background: #ffffff;
+            padding: 80px 0;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 48px;
+            margin-top: 48px;
+        }
+
+        .team-member {
+            background: #fafafa;
+            padding: 40px;
+            border-radius: 12px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .team-member:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+        }
+
+        .team-member h3 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .team-member .role {
+            color: #737373;
+            font-size: 16px;
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+
+        .team-member p {
+            color: #525252;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .contact {
+            padding: 80px 0;
+            text-align: center;
+            background: #fafafa;
+        }
+
+        .contact-info {
+            margin-top: 40px;
+        }
+
+        .contact-info p {
+            font-size: 17px;
+            color: #525252;
+            margin-bottom: 14px;
+        }
+
+        .contact-info a {
+            color: #1a1a1a;
+            text-decoration: none;
+            font-weight: 500;
+            border-bottom: 2px solid #d4d4d4;
+            transition: border-color 0.2s;
+        }
+
+        .contact-info a:hover {
+            border-color: #1a1a1a;
+        }
+
+        footer {
+            background: #1a1a1a;
+            padding: 48px 0;
+            text-align: center;
+            color: #a3a3a3;
+            font-size: 15px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 40px;
+            }
+
+            .subtitle {
+                font-size: 19px;
+            }
+
+            .section-title {
+                font-size: 32px;
+            }
+
+            .hero {
+                padding: 80px 0 60px;
+            }
+
+            .demo-placeholder {
+                height: 300px;
+            }
+
+            .steps {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border-left: 4px solid #667eea;
+            padding: 24px;
+            margin: 28px 0;
+            border-radius: 8px;
+        }
+
+        .highlight p {
+            margin: 0;
+        }
+
+        .workflow-steps {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 32px;
+            margin: 32px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+
+        .workflow-steps p {
+            font-size: 18px;
+            line-height: 2;
+            color: #737373;
+            margin: 8px 0;
+        }
+
+        .universal-works {
+            margin-top: 40px;
+            padding: 32px;
+            background: linear-gradient(135deg, #667eea08 0%, #764ba208 100%);
+            border-radius: 12px;
+        }
+
+        .universal-works h3 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+        }
+
+        .universal-works p {
+            font-size: 17px;
+            color: #525252;
+            line-height: 1.8;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">Circlify</div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Never leave your<br>shopping flow again</h1>
+            <p class="subtitle">The first universal try-on that works ON your screen. Circle any outfit, anywhere—and see yourself wearing it in seconds.</p>
+
+        </div>
+    </section>
+
+    <section class="problem">
+        <div class="container">
+            <h2 class="section-title">The Broken Shopping Experience</h2>
+            <p class="section-text">
+                You're scrolling Instagram. You see the perfect outfit. Now what?
+            </p>
+            
+            <div class="workflow-steps">
+                <p>🔹 Screenshot it</p>
+                <p>🔹 Open a different app</p>
+                <p>🔹 Upload your photo</p>
+                <p>🔹 Upload the screenshot</p>
+                <p>🔹 Wait for generation</p>
+                <p>🔹 Switch back to shopping</p>
+                <p>🔹 Repeat for every item...</p>
+            </div>
+
+            <div class="highlight">
+                <p class="section-text">
+                    <strong>Your shopping flow is dead. The moment's gone. You give up and move on.</strong>
+                </p>
+            </div>
+            <p class="section-text">
+                This friction kills 40% of potential purchases. Not because people don't want the clothes—but because trying them on is too much work.
+            </p>
+        </div>
+    </section>
+
+    <section class="solution">
+        <div class="container">
+            <h2 class="section-title">Shopping That Never Stops</h2>
+            <p class="section-text">
+                Circlify works ON your screen—not in another app. The try-on happens where you're already shopping.
+            </p>
+            <p class="section-text">
+                <strong style="font-size: 24px;">Circle → See → Buy</strong><br>
+                No screenshots. No app switching. No breaking your flow.
+            </p>
+            <p class="section-text">
+                Browsing Amazon? Circle it. Watching Instagram Reels? Circle it. Friend sent you a WhatsApp photo? Circle it.
+            </p>
+            <p class="section-text">
+                In 9-15 seconds, you're wearing it. Right there. Same screen. Same moment. Zero friction.
+            </p>
+
+            <div class="universal-works">
+                <h3>Works Everywhere, Out of the Box</h3>
+                <p>✅ E-commerce: Amazon, Myntra, Ajio, Flipkart</p>
+                <p>✅ Social Media: Instagram, Pinterest, Facebook, YouTube</p>
+                <p>✅ Messaging: WhatsApp, Telegram, any shared image</p>
+                <p>✅ Browser: Chrome, any website you visit</p>
+                <p>✅ Screenshots: Even saved images from anywhere</p>
+            </div>
+
+            <div class="highlight">
+                <p class="section-text">
+                    <strong>This is how virtual try-on should have worked from the beginning.</strong>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="how-it-works">
+        <div class="container">
+            <h2 class="section-title">How It Works</h2>
+            <div class="steps">
+                <div class="step">
+                    <span class="step-number">1</span>
+                    <h3>Circle</h3>
+                    <p>Activate the overlay on any app. Draw a circle around the clothing item—instantly captured without leaving your current screen.</p>
+                </div>
+                <div class="step">
+                    <span class="step-number">2</span>
+                    <h3>See Yourself</h3>
+                    <p>AI generates a photorealistic try-on in 9-15 seconds using your pre-uploaded photo. No waiting, no switching apps.</p>
+                </div>
+                <div class="step">
+                    <span class="step-number">3</span>
+                    <h3>Decide & Buy</h3>
+                    <p>Love it? Save, share with friends, or purchase immediately—all without breaking your shopping momentum.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="vision">
+        <div class="container">
+            <h2 class="section-title">Why This Matters</h2>
+            <p class="section-text">
+                We believe online shopping should be as confident and seamless as trying clothes on in a store. The technology exists—we're making it frictionless and universal.
+            </p>
+            
+            <div class="stats-simple">
+                <div class="stat-simple">
+                    <strong>90%</strong>
+                    <span>of shoppers want to visualize products on themselves</span>
+                </div>
+                <div class="stat-simple">
+                    <strong>40%</strong>
+                    <span>reduction in return rates with virtual try-on</span>
+                </div>
+                <div class="stat-simple">
+                    <strong>$5.9B</strong>
+                    <span>global virtual try-on market by 2025</span>
+                </div>
+            </div>
+
+            <p class="section-text" style="margin-top: 48px;">
+                Our edge is being platform-agnostic. While competitors require 3-6 month retailer integrations, we work everywhere from day one. This gives us access to the entire online fashion market, not just partnered stores.
+            </p>
+            <p class="section-text">
+                No integrations. No partnerships needed to launch. Just install and start trying on anything you see online.
+            </p>
+        </div>
+    </section>
+
+    <section class="team">
+        <div class="container">
+            <h2 class="section-title">Team</h2>
+            <div class="team-grid">
+                <div class="team-member">
+                    <h3>Harshith R.</h3>
+                    <p class="role">Co-Founder & CEO</p>
+                    <p>Built the entire working prototype. Leads product development, Android engineering, and AI/ML integration. Background in full-stack development and cloud infrastructure.</p>
+                </div>
+                <div class="team-member">
+                    <h3>Manideep Chilukuri</h3>
+                    <p class="role">Co-Founder & CTO</p>
+                    <p>Leads backend architecture, infrastructure scaling, and technical operations. Handles business strategy, partnerships, and go-to-market execution.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="contact">
+        <div class="container">
+            <h2 class="section-title">Get in Touch</h2>
+            <p class="section-text">
+                We're launching our beta in 8-10 weeks and seeking pre-seed funding to scale. 
+            </p>
+            <div class="contact-info">
+                <p><strong>Email:</strong> <a href="mailto:harshith.r53583@gmail.com">harshith.r53583@gmail.com</a></p>
+                <p><strong>LinkedIn:</strong> <a href="https://linkedin.com/in/harshith-r-dev" target="_blank">linkedin.com/in/harshith-r-dev</a></p>
+                <p><strong>Location:</strong> Bangalore, India</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Circlify. Making online fashion shopping feel real.</p>
+        </div>
+    </footer>
+</body>
+</html>
